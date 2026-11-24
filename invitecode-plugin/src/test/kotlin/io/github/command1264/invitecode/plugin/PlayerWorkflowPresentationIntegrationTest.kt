@@ -166,6 +166,12 @@ class PlayerWorkflowPresentationIntegrationTest {
             assertTrue(f.awaitOutput().flattenText().contains("Your invitation has been registered."))
         }
         register()
+        val claimed = f.storage.invitationsByInvitee(f.inviteeId).single()
+        f.storage.saveAuditedInvitationTransition(
+            claimed.adminUnlink(
+                InvitationAdministrationContext(UUID.randomUUID(), "console", "unlink before reset", Instant.parse("2026-01-01T00:00:00Z")),
+            ),
+        )
         val context = InvitationAdministrationContext(UUID.randomUUID(), "console", "test reset", Instant.parse("2026-01-01T00:00:00Z"))
         f.storage.saveAuditedClaimStateTransition(f.storage.claimState(f.inviteeId).adminResetEligibility(context))
         f.controller.handle(f.invitee, command("status"))

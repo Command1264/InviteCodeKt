@@ -565,21 +565,8 @@ class PlayerWorkflowController(
                     if (result.qualification.status == QualificationEvaluationStatus.QUALIFIED) break
                 }
             }
-        return store.pendingRewardActions(playerId).map { action ->
-            val invitation = action.invitationId?.let(store::invitation)
-            val inviterId = invitation?.inviterId ?: action.recipientId.takeIf { action.invitationId == null }
-            PendingRewardTask(
-                action,
-                RewardActionExecutionContext(
-                    recipientId = action.recipientId,
-                    recipientName = playerName,
-                    inviterId = inviterId,
-                    inviterName = inviterId?.let { store.player(it)?.lastKnownName },
-                    inviteeId = invitation?.inviteeId,
-                    inviteeName = invitation?.inviteeId?.let { store.player(it)?.lastKnownName },
-                ),
-            )
-        }
+        return PendingRewardContexts.forRecipient(store, playerId, playerName)
+            .map { (action, context) -> PendingRewardTask(action, context) }
     }
 
     private fun submitQualificationEvaluation(
@@ -633,19 +620,11 @@ class PlayerWorkflowController(
                         if (current.status == InvitationStatus.QUALIFIED) break
                     }
                 }
-                val rewards = store.pendingRewardActions(current.inviteeId).map { action ->
-                    PendingRewardTask(
-                        action,
-                        RewardActionExecutionContext(
-                            action.recipientId,
-                            store.player(action.recipientId)?.lastKnownName,
-                            current.inviterId,
-                            store.player(current.inviterId)?.lastKnownName,
-                            current.inviteeId,
-                            store.player(current.inviteeId)?.lastKnownName,
-                        ),
-                    )
-                }
+                val rewards = PendingRewardContexts.forRecipient(
+                    store,
+                    current.inviteeId,
+                    store.player(current.inviteeId)?.lastKnownName,
+                ).map { (action, context) -> PendingRewardTask(action, context) }
                 QualificationApiResult(
                     QualificationEvaluationSnapshot(
                         current.id,

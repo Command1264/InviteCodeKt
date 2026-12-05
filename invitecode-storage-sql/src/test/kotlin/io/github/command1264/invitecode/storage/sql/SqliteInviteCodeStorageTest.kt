@@ -1372,6 +1372,14 @@ class SqliteInviteCodeStorageTest {
             storage.savePlayer(StoredPlayer(inviter, Instant.EPOCH))
             storage.savePlayer(StoredPlayer(invitee, Instant.EPOCH))
             storage.saveInvitation(first)
+            val unlink = first.adminUnlink(
+                InvitationAdministrationContext(
+                    UUID.fromString("40000000-0000-0000-0000-000000000210"),
+                    "console", "unlink before a new generation", Instant.EPOCH.plusMillis(500),
+                ),
+            )
+            storage.saveAuditedInvitationTransition(unlink)
+            val unlinked = unlink.invitation
             storage.saveAuditedClaimStateTransition(
                 storage.claimState(invitee).adminResetEligibility(
                     InvitationAdministrationContext(
@@ -1384,9 +1392,9 @@ class SqliteInviteCodeStorageTest {
             val qualified = second.qualify(Instant.EPOCH.plusSeconds(3), "default", "revision-1")
             storage.saveQualifiedInvitation(qualified, listOf(fact))
 
-            assertEquals(listOf(qualified, first), storage.invitationsByInvitee(invitee))
-            assertEquals(listOf(qualified, first), storage.invitationsByInviter(inviter))
-            assertEquals(InviterInvitationStats(claimed = 1, qualified = 1), storage.inviterInvitationStats(inviter))
+            assertEquals(listOf(qualified, unlinked), storage.invitationsByInvitee(invitee))
+            assertEquals(listOf(qualified, unlinked), storage.invitationsByInviter(inviter))
+            assertEquals(InviterInvitationStats(claimed = 0, qualified = 1), storage.inviterInvitationStats(inviter))
             assertEquals(listOf(fact), storage.qualificationFacts(second.id))
         }
     }

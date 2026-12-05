@@ -2,6 +2,20 @@
 
 本檔案記錄此專案所有值得注意的變更。
 
+## 1.0.1（未發布）
+
+### 修正
+
+- Unlink 已達成資格的 Invitation 後，Inviter 再次達到同一個 Milestone Reward 門檻時，資格判定不再失敗；已交付過的門檻直接略過，不會重複發放，也不會卡住該玩家其他的待補發獎勵。
+- 玩家仍有 `CLAIMED` 的 Invitation 時，Eligibility Reset 改為拒絕並要求先 Unlink，避免同一位 Invitee 同時有兩名 Inviter 並重複領獎。
+- 外部插件透過 API 要求重新評估資格時，每個待補發的 Reward Action 改用它自己所屬 Invitation 的 Inviter 與 Invitee，不再套用錯誤的名稱。
+- 以 `admin storage migrate` 離開維護模式時，會先把當機前中斷的 Reward Action 標記為 `UNCERTAIN`，讓管理員可以處理，不再卡在 `PROCESSING`。
+- 代入 `CONSOLE_COMMAND` 與 `PLAYER_COMMAND` 的玩家名稱只接受英數字、`_`、`.` 與 `-`。名稱含 `@`、空白或其他字元時，該 Action 在送出前進入 `FAILED`，避免被當成目標選擇器或額外參數。
+
+### 文件
+
+- 規格改為與程式行為一致：玩家第一次建立自己的 Invite Code 時即成為 Inviter，之後不能再 Claim；Eligibility Reset 不會撤銷已建立的 Invite Code。
+
 ## 1.0.0（2026-11-10）
 
 正式發布的附件、產物來源與驗收範圍見 [v1.0.0 Release](https://github.com/Command1264/InviteCodeKt/releases/tag/v1.0.0) 與 [1.0.0 發版紀錄](docs/releases/1.0.0.md)。

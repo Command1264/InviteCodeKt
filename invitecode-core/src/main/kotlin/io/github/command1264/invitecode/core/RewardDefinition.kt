@@ -213,6 +213,23 @@ data class RewardDeliveryPlan(
 }
 
 object RewardDeliveryPlanner {
+    /**
+     * Plans the Milestone Rewards first reached at [qualifiedCount].
+     *
+     * A milestone whose Reward Delivery already exists was reached before, for example before an Unlink
+     * lowered the count. It is skipped, so re-reaching the threshold neither repeats nor rebuilds the delivery.
+     */
+    fun planReachedMilestones(
+        definitions: Map<String, MilestoneRewardDefinition>,
+        inviterId: UUID,
+        qualifiedCount: Int,
+        achievedAt: java.time.Instant,
+        deliveryExists: (UUID) -> Boolean,
+    ): List<RewardDeliveryPlan> = definitions.toSortedMap().values
+        .filter { it.qualifiedInvitations == qualifiedCount }
+        .map { planMilestone(it, inviterId, achievedAt) }
+        .filterNot { deliveryExists(it.delivery.id) }
+
     fun planQualification(
         definition: QualificationRewardDefinition,
         invitation: Invitation,

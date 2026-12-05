@@ -1,5 +1,6 @@
 package io.github.command1264.invitecode.storage.sql
 
+import io.github.command1264.invitecode.api.InvitationStatus
 import io.github.command1264.invitecode.core.ActiveInviteCode
 import io.github.command1264.invitecode.core.AuditedClaimStateTransition
 import io.github.command1264.invitecode.core.InviteCode
@@ -162,6 +163,25 @@ internal object SqlitePlayerRecords {
         }
         check(changed == 1) {
             "Player ${transition.state.playerId} must be stored before resetting Claim Eligibility."
+        }
+        // The UPDATE above holds the player row, so a concurrent Claim cannot slip in between.
+        // A Claimed Invitation from the previous generation would stay under evaluation and give the
+        // Invitee a second Inviter, so the reset is refused and rolled back until that Invitation is Unlinked.
+        val claimedInPreviousGeneration = connection.prepareStatement(
+            """
+            SELECT 1 FROM invitecode_invitations i
+            JOIN invitecode_players p ON p.player_id = i.invitee_id
+            WHERE i.invitee_id = ? AND i.status = ?
+              AND i.invitee_eligibility_generation = p.eligibility_generation - 1
+            """.trimIndent(),
+        ).use { statement ->
+            statement.setString(1, transition.state.playerId.toString())
+            statement.setString(2, InvitationStatus.CLAIMED.name)
+            statement.executeQuery().use { it.next() }
+        }
+        check(!claimedInPreviousGeneration) {
+            "Player ${transition.state.playerId} still has a Claimed Invitation. " +
+                "Unlink it before resetting Claim Eligibility."
         }
     }
 }

@@ -6,13 +6,14 @@ InviteCode 在一名 Inviter 與一名 Invitee 之間建立一筆持久的 Invit
 
 ## Invitation 生命週期
 
-- 每位玩家都擁有自動產生的 Invite Code，但只有另一名玩家 Claim 該邀請碼後，擁有者才成為 Inviter。
+- Invite Code 在玩家第一次查看自己的邀請碼（`/invitecode code`）時產生；產生後擁有者即成為 Inviter，之後不能再 Claim 其他玩家的邀請碼。（1.0.1 依實際行為修正本條，原文寫「只有另一名玩家 Claim 後才成為 Inviter」。）
 - 一名 Invitee 最多只能有一名 Inviter；一名 Inviter 可以有多名 Invitee。
 - 玩家只有在沒有 Invitation、尚未成為 Inviter，且仍在 Claim Window 內時才可 Claim。
 - First Seen At 是 InviteCode 首次觀察到該玩家的時間；Claim Window 預設為 24 小時。
 - Claim 必須經過預設 60 秒內完成的確認，確認畫面顯示目前的 Inviter 名稱與邀請碼；期限可在設定中調整，並由伺服器執行。
 - Claimed Invitation 只能成為 Qualified Invitation 一次；Qualification 為永久狀態。
 - 一般玩家不能撤銷 Invitation。可稽核的管理操作支援 Unlink、Eligibility Reset、未 qualified Invitation 的 Transfer，以及 Force Qualification。
+- 玩家仍有 `CLAIMED` 的 Invitation 時，Eligibility Reset 會被拒絕，必須先 Unlink；Eligibility Reset 不會撤銷已產生的 Invite Code，因此已成為 Inviter 的玩家重設後仍不能 Claim。
 
 ## Invite Code 與輸入方式
 

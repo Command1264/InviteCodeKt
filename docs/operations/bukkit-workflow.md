@@ -92,7 +92,7 @@ Tab 建議會依發送者身分、權限與當前參數位置篩選。已完成�
 
 `/invitecode admin reload` 仍可使用，但說明與 Tab 建議以較直接的 `/invitecode reload` 為主。
 
-Invitation、Eligibility、Code Rotation 與 Storage Migration 會留下 actor、reason 與 Audit Record；Reward 的人工決定會留下 Reward transition。`retry` 與 `mark-delivered` 只接受 `UNCERTAIN` Action。Force Qualification 會在同一儲存 transaction 保存 Qualification、Audit Record 與完整 Reward plans。
+Invitation、Eligibility、Code Rotation 與 Storage Migration 會留下 actor、reason 與 Audit Record；Reward 的人工決定會留下 Reward transition。`retry` 與 `mark-delivered` 只接受 `UNCERTAIN` Action。玩家仍有 `CLAIMED` 的 Invitation 時，`eligibility reset` 會失敗，請先 `invitation unlink`；重設不會撤銷玩家已建立的 Invite Code。Force Qualification 會在同一儲存 transaction 保存 Qualification、Audit Record 與完整 Reward plans。
 
 ## Qualification 與 Reward 復原
 

@@ -59,11 +59,12 @@ class QualificationRewardService(
         val qualificationPlans = rewards.qualificationRewards.toSortedMap().values.map { definition ->
             RewardDeliveryPlanner.planQualification(definition, qualified)
         }
-        val milestonePlans = rewards.milestoneRewards.toSortedMap().values
-            .filter { it.qualifiedInvitations == qualifiedCount }
-            .map { definition ->
-                RewardDeliveryPlanner.planMilestone(definition, qualified.inviterId, achievedAt)
-            }
+        val milestonePlans = RewardDeliveryPlanner.planReachedMilestones(
+            rewards.milestoneRewards,
+            qualified.inviterId,
+            qualifiedCount,
+            achievedAt,
+        ) { deliveryId -> records.rewardDelivery(deliveryId) != null }
         val plans = qualificationPlans + milestonePlans
         records.saveQualifiedInvitationWithRewards(qualified, evaluation.facts, plans)
         return QualificationRewardResult(

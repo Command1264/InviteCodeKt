@@ -41,7 +41,7 @@ milestone-rewards:
 - `{inviter_uuid}`、`{inviter_name}`
 - `{invitee_uuid}`、`{invitee_name}`
 
-名稱在執行當下無法取得時，使用該名稱的指令會進入 `FAILED`，且不會送出部分展開的指令。設定解析會拒絕未知 placeholder、換行、控制字元、開頭 `/` 及不成對的大括號。`MESSAGE` 的 `message` 是 locale key，不是直接顯示的文字。
+名稱在執行當下無法取得時，使用該名稱的指令會進入 `FAILED`，且不會送出部分展開的指令。代入指令的玩家名稱只接受英文字母、數字、`_`、`.` 與 `-`，長度 1–32；名稱含 `@`、空白或其他字元時（離線模式、舊版或 proxy 伺服器可能出現），該 Action 在送出前進入 `FAILED`，避免名稱被當成目標選擇器或額外參數。設定解析會拒絕未知 placeholder、換行、控制字元、開頭 `/` 及不成對的大括號。`MESSAGE` 的 `message` 是 locale key，不是直接顯示的文字。
 
 Vault 是 soft dependency。沒有安裝 Vault、沒有 Economy provider，或 integration 暫時不可用時，`VAULT_ECONOMY` Action 會保留在 `PENDING`，待 integration 可用後再處理。`MESSAGE` 與 `PLAYER_COMMAND` 的收件玩家離線時也會保留在 `PENDING`，供玩家上線時補發。
 

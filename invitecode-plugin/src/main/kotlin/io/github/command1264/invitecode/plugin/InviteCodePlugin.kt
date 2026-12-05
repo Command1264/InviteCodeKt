@@ -297,10 +297,13 @@ class InviteCodePlugin : JavaPlugin() {
         }
         val actor = sender.name
         val reason = requireNotNull(request.reason)
+        // Maintenance processes no rewards, so every PROCESSING action left at this point was interrupted
+        // before startup. Startup skipped recovery because storage could not open, so it runs here instead.
+        val leavingMaintenance = runtime.phase == RuntimePhase.MAINTENANCE
         val accepted = executor.callbacksOn { callback -> dispatchSender(sender, callback) }.submit(
             operation = {
                 val guard = BlockingOperationGuard.rejectingServerMainThread(Bukkit::isPrimaryThread)
-                when (candidate.storage.backend) {
+                val migrated = when (candidate.storage.backend) {
                     StorageBackendType.SQLITE -> {
                         val dataDirectory = dataFolder.toPath().normalize()
                         val database = dataDirectory.resolve(candidate.storage.sqlite.file).normalize()
@@ -345,8 +348,25 @@ class InviteCodePlugin : JavaPlugin() {
                     }
                     StorageBackendType.JSON -> error("JSON storage is not implemented.")
                 }
+                if (leavingMaintenance) {
+                    try {
+                        migrated.copy(
+                            recoveredRewardActions =
+                                RewardDeliveryCoordinator(migrated.storage).recoverInterrupted(Instant.now()),
+                        )
+                    } catch (error: Exception) {
+                        migrated.storage.close()
+                        migrated.networkHasher?.close()
+                        throw error
+                    }
+                } else migrated
             },
             onSuccess = { result ->
+                if (result.recoveredRewardActions > 0) {
+                    logger.warning(
+                        "已將 ${result.recoveredRewardActions} 筆中斷的 Reward Action 標記為 UNCERTAIN。",
+                    )
+                }
                 storage.getAndSet(result.storage)?.close()
                 result.networkHasher?.let { hasher ->
                     networkHasher.getAndSet(hasher)?.close()
@@ -453,6 +473,7 @@ private data class StorageMigrationResult(
     val version: Int,
     val storage: InviteCodeStorage,
     val networkHasher: NetworkAddressHasher?,
+    val recoveredRewardActions: Int = 0,
 )
 
 internal class RuntimeCommandExecutor(

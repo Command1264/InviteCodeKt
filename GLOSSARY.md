@@ -5,7 +5,7 @@ InviteCode 管理 Minecraft 玩家之間的邀請關係，以及邀請從建立�
 ## 領域語言
 
 **Inviter**:
-至少已有一名玩家使用其 Invite Code 建立 Invitation 的玩家。一名 Inviter 可以有多名 Invitee。
+已建立自己 Invite Code 的玩家。一名 Inviter 可以有多名 Invitee，也可能還沒有任何 Invitee。
 _避免使用_：Code owner、referrer、inviter player
 
 **Invitee**:
@@ -105,7 +105,7 @@ _避免使用_：Debug log、history line
 _避免使用_：Delete invitation、reset
 
 **Eligibility Reset**:
-由管理員明確恢復指定玩家 Claim Eligibility 的操作。
+由管理員為指定玩家開始新的 Claim 世代、恢復其 Claim Window 的操作；它不會撤銷玩家已建立的 Invite Code。
 _避免使用_：Unlink、clear player
 
 **Transfer**:

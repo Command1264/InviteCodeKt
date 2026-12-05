@@ -97,6 +97,42 @@ class StandardRewardActionExecutorTest {
         assertEquals(emptyList<String>(), environment.consoleCommands)
     }
 
+    @Test
+    fun `player names that could change a command fail before dispatch`() {
+        listOf("@a", "@e[type=player]", "*", "Invitee 64", "Invitee;op", "Invitee　", "a".repeat(33)).forEach { name ->
+            val environment = RecordingRewardEnvironment()
+            val executor = StandardRewardActionExecutor(environment)
+
+            val console = executor.execute(
+                action("CONSOLE_COMMAND", "give {recipient_name} diamond 1"),
+                context().copy(recipientName = name),
+            )
+            val player = executor.execute(
+                action("PLAYER_COMMAND", "msg {inviter_name} thanks"),
+                context().copy(inviterName = name),
+            )
+
+            assertEquals(RewardActionExecutionResult.Failed("Reward command context is invalid."), console, name)
+            assertEquals(RewardActionExecutionResult.Failed("Reward command context is invalid."), player, name)
+            assertEquals(emptyList<String>(), environment.consoleCommands, name)
+            assertEquals(emptyList<String>(), environment.playerCommands, name)
+        }
+    }
+
+    @Test
+    fun `ordinary and Bedrock-prefixed player names still expand into commands`() {
+        val environment = RecordingRewardEnvironment()
+        val executor = StandardRewardActionExecutor(environment)
+
+        val result = executor.execute(
+            action("CONSOLE_COMMAND", "give {recipient_name} diamond 1"),
+            context().copy(recipientName = ".Bedrock_Player-1"),
+        )
+
+        assertEquals(RewardActionExecutionResult.Delivered, result)
+        assertEquals(listOf("give .Bedrock_Player-1 diamond 1"), environment.consoleCommands)
+    }
+
     private fun action(type: String, payload: String) = StoredRewardAction(
         id = UUID.randomUUID(),
         rewardDeliveryId = UUID.randomUUID(),

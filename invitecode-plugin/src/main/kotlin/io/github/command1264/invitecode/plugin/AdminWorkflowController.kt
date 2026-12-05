@@ -155,9 +155,12 @@ class AdminWorkflowController(
         }
         val count = store.qualifiedInvitationCount(invitation.inviterId) + 1
         val achievedAt = requireNotNull(invitation.qualifiedAt)
-        val milestones = runtime.rewards.milestoneRewards.toSortedMap().values
-            .filter { it.qualifiedInvitations == count }
-            .map { RewardDeliveryPlanner.planMilestone(it, invitation.inviterId, achievedAt) }
+        val milestones = RewardDeliveryPlanner.planReachedMilestones(
+            runtime.rewards.milestoneRewards,
+            invitation.inviterId,
+            count,
+            achievedAt,
+        ) { deliveryId -> store.rewardDelivery(deliveryId) != null }
         return qualification + milestones
     }
 

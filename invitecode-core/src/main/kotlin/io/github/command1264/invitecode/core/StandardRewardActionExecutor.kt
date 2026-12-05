@@ -150,7 +150,13 @@ class StandardRewardActionExecutor(
         val rendered = PLACEHOLDER.replace(template) { match ->
             val name = match.groupValues[1]
             require(name in values) { "Stored Reward command contains unsupported placeholder '{$name}'." }
-            requireNotNull(values[name]) { "Reward command placeholder '{$name}' is unavailable." }
+            val value = requireNotNull(values[name]) { "Reward command placeholder '{$name}' is unavailable." }
+            // Offline-mode, legacy and proxy servers may accept names such as "@a" or names with spaces.
+            // Substituted into a command, they would become a target selector or extra arguments.
+            require(!name.endsWith("_name") || COMMAND_SAFE_PLAYER_NAME.matches(value)) {
+                "Reward command placeholder '{$name}' is not a command-safe player name."
+            }
+            value
         }
         require(rendered.none { it == '{' || it == '}' }) { "Stored Reward command contains malformed braces." }
         return rendered
@@ -163,5 +169,12 @@ class StandardRewardActionExecutor(
     }
 
     private val PLACEHOLDER = Regex("\\{([a-z_]+)}")
+
+    /**
+     * Letters, digits and `_`, plus `.` and `-`, which Bedrock (Floodgate) and proxy setups use as name prefixes.
+     * `*` is excluded because some command plugins treat it as "every online player".
+     */
+    private val COMMAND_SAFE_PLAYER_NAME = Regex("^[A-Za-z0-9_.-]{1,32}$")
+
     private val MESSAGE_KEY = Regex("^[a-z0-9][a-z0-9._-]*$")
 }

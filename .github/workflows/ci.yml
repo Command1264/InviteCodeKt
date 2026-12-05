@@ -18,7 +18,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         java:
           - temurin-8.0.504+1
-          - temurin-11.0.32+101
+          - temurin-11.0.33+10
     runs-on: ${{ matrix.os }}
     env:
       MISE_JAVA_VERSION: ${{ matrix.java }}

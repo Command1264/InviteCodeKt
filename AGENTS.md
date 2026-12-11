@@ -4,6 +4,11 @@ InviteCodeKt repository 開發的產品名稱是 InviteCode，它是跨 Minecraf
 
 平台無關行為放在 `invitecode-core`。新版 Paper 或 Spigot API reference 放在 `invitecode-platform-modern`，不得引入 NMS。除非已接受的新 ADR 明確改變決策，否則必須保留既有的 storage、privacy、reward delivery 與 Java 8 相容性邊界。
 
+Agent 自主等級：L3
+
+本行由使用者於 2026-12-12 決定，Agent 不得自行修改。等級與 L3 關卡定義見全域規則；
+關卡不符時改走 L2。
+
 ## Agent Skills
 
 ### Issue tracker
